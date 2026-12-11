@@ -1,289 +1,390 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="description"
-        content="Reisom: Zero-shot Reconstruction of In-Scene Object Manipulation from Video">
-  <meta name="keywords" content="Reisom, HOI, hand-object">
+  <meta name="description" content="Reconstructing Bimanual Hand-Object Interaction from Monocular Video. Reconstructing scene geometry, hand motion, and object shape and motion in a common coordinate frame.">
+  <meta name="keywords" content="RebHOI, bimanual, hand-object interaction, monocular video, 3D reconstruction">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reisom: Zero-shot Reconstruction of In-Scene Object Manipulation from Video</title>
-
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script> -->
-  <script>
-    window.dataLayer = window.dataLayer || [];
-
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-
-    gtag('js', new Date());
-
-    gtag('config', 'G-PYVRSFMDRL');
-  </script>
-
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
-        rel="stylesheet">
-
+  <title>Reconstructing Bimanual Hand-Object Interaction from Monocular Video</title>
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
-  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
-  <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
   <link rel="icon" href="./static/images/shark.png">
-
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>
-  <script src="./static/js/index.js"></script>
+  <script defer src="./static/js/index.js"></script>
 </head>
 <body>
+<main>
+  <section class="hero" aria-labelledby="publication-title">
+    <div class="hero-body">
+      <div class="container is-max-desktop has-text-centered">
+        <h1 class="title is-1 publication-title" id="publication-title">Reconstructing Bimanual Hand-Object Interaction from Monocular Video</h1>
+        <div class="is-size-5 publication-authors">
+<span class="author-block">
+<a href="https://lindixuan.github.io/">Dixuan Lin</a><sup>*</sup><sup>1</sup>,</span>
+<span class="author-block">
+<a href="https://scholar.google.com/citations?user=yNwquUcAAAAJ&amp;hl=zh-CN">Tianyou Wang</a><sup>*</sup><sup>2</sup>,</span>
+<span class="author-block">
+<a href="https://panzhy.com/">Zhuoyang Pan</a><sup>1</sup>,
+            </span>
+<span class="author-block">
+<a href="https://yufu-wang.github.io/">Yufu Wang</a><sup>1</sup>,
+            </span>
+<span class="author-block">
+<a href="https://lingjie0206.github.io/">Lingjie Liu</a><sup>1</sup>,
+            </span>
+<span class="author-block">
+<a href="https://www.cis.upenn.edu/~kostas/">Kostas Daniilidis</a><sup>1</sup>,
+            </span>
+</div>
+        <div class="is-size-5 publication-authors">
+<span class="author-block"><sup>1</sup>University of Pennsylvania,</span>
+<span class="author-block"><sup>2</sup>University of Oxford</span>
+</div>
+        <div class="publication-links">
+          <a href="#results" class="button is-rounded is-dark">Watch results</a>
+          <a href="#pipeline" class="button is-rounded">Pipeline</a>
+          <a href="./static/documents/HOT3D_Teaser.pdf" class="button is-rounded">Teaser PDF</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
+  <section class="hero teaser" aria-label="Reconstruction overview">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <figure>
+          <a href="./static/documents/HOT3D_Teaser.pdf" aria-label="View the full-resolution teaser PDF">
+            <img src="./static/images/hot3d-teaser.png" width="2400" height="920"
+                 alt="Bimanual reconstructions of a BBQ sauce bottle and a coffee pot in their surrounding 3D scenes, with input video frames below.">
+          </a>
+          <figcaption class="has-text-centered">Reconstructing bimanual hand-object interactions together with the surrounding scene from monocular video.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
 
-
-<section class="hero">
-  <div class="hero-body">
+  <section class="section" aria-labelledby="abstract-heading">
     <div class="container is-max-desktop">
       <div class="columns is-centered">
-        <div class="column has-text-centered">
-          <h1 class="title is-1 publication-title">Reisom: Zero-shot Reconstruction of In-Scene Object Manipulation from Video</h1>
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">
-              <a href="https://lindixuan.github.io/">Dixuan Lin</a><sup>*</sup><sup>1</sup>,</span>
-            <span class="author-block">
-              <a href="https://scholar.google.com/citations?user=yNwquUcAAAAJ&hl=zh-CN">Tianyou Wang</a><sup>*</sup><sup>2</sup>,</span>
-            <span class="author-block">
-              <a href="https://panzhy.com/">Zhuoyang Pan</a><sup>1</sup>,
-            </span>
-            <span class="author-block">
-              <a href="https://yufu-wang.github.io/">Yufu Wang</a><sup>1</sup>,
-            </span>
-            <span class="author-block">
-              <a href="https://lingjie0206.github.io/">Lingjie Liu</a><sup>1</sup>,
-            </span>
-            <span class="author-block">
-              <a href="https://www.cis.upenn.edu/~kostas/">Kostas Daniilidis</a><sup>1</sup>,
-            </span>
-          </div>
-
-          <div class="is-size-5 publication-authors">
-            <span class="author-block"><sup>1</sup>University of Pennsylvania,</span>
-            <span class="author-block"><sup>2</sup>University of Oxford</span>
-          </div>
-
-          <div class="column has-text-centered">
-            <div class="publication-links">
-              <!-- PDF Link. -->
-              <span class="link-block">
-                <a href="https://arxiv.org/pdf/2512.19684"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fas fa-file-pdf"></i>
-                  </span>
-                  <span>Paper</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a href="https://arxiv.org/abs/2512.19684"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="ai ai-arxiv"></i>
-                  </span>
-                  <span>arXiv</span>
-                </a>
-              </span>
-              <!-- Video Link. -->
-              <!-- <span class="link-block">
-                <a href="https://www.youtube.com/watch?v=MrKrnHhk8IA"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fab fa-youtube"></i>
-                  </span>
-                  <span>Video</span>
-                </a>
-              </span> -->
-              <!-- Code Link. -->
-              <span class="link-block">
-                <a href=""
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fab fa-github"></i>
-                  </span>
-                  <span>Code</span>
-                  </a>
-              </span>
-              <!-- Dataset Link. -->
-              <!-- <span class="link-block">
-                <a href="https://github.com/google/nerfies/releases/tag/0.1"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="far fa-images"></i>
-                  </span>
-                  <span>Data</span>
-                  </a> -->
-            </div>
-
+        <div class="column is-four-fifths">
+          <h2 class="title is-3 has-text-centered" id="abstract-heading">Abstract</h2>
+          <div class="content has-text-justified abstract-copy">
+            <p>Reconstructing hand-object interactions together with their surrounding scene from monocular RGB videos is challenging when both hands participate, the camera moves, and objects are repeatedly grasped and released. We present a broadly applicable pipeline that recovers scene geometry, hand motion, and object shape and motion in a common coordinate frame. It supports bimanual manipulation and multiple interaction episodes within a single video without manual temporal segmentation or reinitialization. The pipeline combines pretrained visual priors with temporal tracking and contact-aware refinement, using per-hand contact states and camera estimates to maintain consistent hand-object interactions and alignment with the reconstructed scene. Within this pipeline, we strengthen 3D object pose tracking with 2D tracking priors: tracked image points are associated with the reconstructed object surface to guide pose estimation and geometric refinement, improving stability under rapid object motion. Experiments on selected HOT3D and HO3D clips show improved object pose accuracy and image alignment over the evaluated pose-tracking baselines.</p>
           </div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="hero teaser">
-  <div class="container is-max-desktop">
-    <div class="hero-body">
-      <img src="./static/images/teaser.png" alt="teaser" style="width:100%; height:auto;">
-      <h2 class="subtitle has-text-centered">
-        <span class="dnerf">We present a zero shot system that reconstruct in-scene object manipulation motion from daily videos.
-      </h2>
+  <section class="section pipeline-section" id="pipeline" aria-labelledby="pipeline-heading">
+    <div class="container is-max-widescreen">
+      <h2 class="title is-3 has-text-centered" id="pipeline-heading">Pipeline</h2>
+      <figure class="pipeline-figure">
+        <a href="./static/documents/ManiFromVideo_pipeline.pdf" aria-label="View the full-resolution pipeline PDF">
+          <img src="./static/images/main-pipeline.png" width="3200" height="1440" loading="lazy"
+               alt="Main reconstruction pipeline: foundation models initialize depth, masks, object geometry, and hands; object pose tracking uses registration and 2D tracking priors; depth and contact alignment refine the final hand-object reconstruction.">
+        </a>
+        <figcaption class="has-text-centered"><a href="./static/documents/ManiFromVideo_pipeline.pdf">View full-resolution PDF</a></figcaption>
+      </figure>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section">
-  <div class="container is-max-desktop">
-    <!-- Abstract. -->
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Abstract</h2>
-        <div class="content has-text-justified">
-          <p>
-            We build the first system to address the problem of reconstructing in-scene object manipulation from a monocular RGB video. 
-            It is challenging due to ill-posed scene reconstruction, ambiguous hand–object depth, 
-            and the need for physically plausible interactions. Existing methods operate in hand-centric coordinates 
-            and ignore the scene, hindering metric accuracy and practical use. In our method, we first use data-driven 
-            foundation models to initialize the core components, including the object mesh and poses, the scene point cloud, 
-            and the hand poses. We then apply a two-stage optimization that recovers a complete hand–object motion from grasping to interaction, 
-            which remains consistent with the scene information observed in the input video.
-          </p>
-          
-        </div>
+  <section class="section results-intro" id="results" aria-labelledby="results-heading">
+    <div class="container is-max-desktop has-text-centered">
+      <h2 class="title is-3" id="results-heading">Video Results</h2>
+      <p class="subtitle is-6">We present reconstruction results on the HO3D and HOT3D datasets and on in-the-wild videos.<br>We use ground-truth object meshes for HO3D and HOT3D, and object meshes reconstructed with SAM3D for in-the-wild videos.</p>
+      <nav class="category-nav" aria-label="Video categories">
+        <a href="#comparisons">Method Comparisons <span>5</span></a>
+        <a href="#object-pose">Object Pose Comparisons <span>5</span></a>
+        <a href="#two-hand">Bimanual Interaction <span>8</span></a>
+        <a href="#one-hand">Single-Hand Interaction <span>5</span></a>
+        <a href="#itw">In the wild <span>4</span></a>
+        <a href="#in-depth">In-depth Views <span>2</span></a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="video-section" id="comparisons" aria-labelledby="comparisons-heading" data-folder="Comapre">
+    <div class="container is-max-desktop">
+      <div class="section-heading">
+        <h2 class="title is-3" id="comparisons-heading">Method Comparisons</h2>
+        <span class="video-count">5 videos</span>
       </div>
-    </div>
-
-    <div class="columns is-centered has-text-centered mt-6">
-      <div class="column is-full">
-        <h2 class="title is-3">Pipeline</h2>
-
-        <figure class="image">
-          <img src="./static/images/pipeline.png" alt="pipeline" style="width:100%; height:auto;">
+      <p class="section-description">Side-by-side comparisons on individual HOT3D sequences.</p>
+      <div class="video-carousel">
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Comapre/HOT3D_1874_coffee_pot_comparison_4k_15fps.jpg"
+                 width="3840" height="2160" id="comparisons-video-1" aria-label="HOT3D 1874 · Coffee pot">
+            <source src="./static/videos/Comapre/HOT3D_1874_coffee_pot_comparison_4k_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Comapre/HOT3D_1874_coffee_pot_comparison_4k_15fps.mp4">Download this video</a>.
+          </video>
         </figure>
-
-        <!-- <p class="subtitle is-6 mt-3">
-          Overview of our method.
-        </p> -->
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Comapre/HOT3D_2389_bottle_bbq_comparison_4k_15fps.jpg"
+                 width="3840" height="2160" id="comparisons-video-2" aria-label="HOT3D 2389 · BBQ sauce bottle">
+            <source src="./static/videos/Comapre/HOT3D_2389_bottle_bbq_comparison_4k_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Comapre/HOT3D_2389_bottle_bbq_comparison_4k_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Comapre/HOT3D_2771_mug_patterned_comparison_4k_15fps.jpg"
+                 width="3840" height="2160" id="comparisons-video-3" aria-label="HOT3D 2771 · Patterned mug">
+            <source src="./static/videos/Comapre/HOT3D_2771_mug_patterned_comparison_4k_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Comapre/HOT3D_2771_mug_patterned_comparison_4k_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Comapre/HOT3D_2982_can_tomato_sauce_comparison_4k_15fps.jpg"
+                 width="3840" height="2160" id="comparisons-video-4" aria-label="HOT3D 2982 · Tomato sauce can">
+            <source src="./static/videos/Comapre/HOT3D_2982_can_tomato_sauce_comparison_4k_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Comapre/HOT3D_2982_can_tomato_sauce_comparison_4k_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Comapre/HOT3D_3275_bottle_ranch_comparison_4k_15fps.jpg"
+                 width="3840" height="2160" id="comparisons-video-5" aria-label="HOT3D 3275 · Ranch bottle">
+            <source src="./static/videos/Comapre/HOT3D_3275_bottle_ranch_comparison_4k_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Comapre/HOT3D_3275_bottle_ranch_comparison_4k_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
       </div>
+      <p class="section-bottom"><a href="#results">Back to all categories</a></p>
     </div>
-    <!--/ Abstract. -->
-
-    <!-- Paper video. -->
-    <!-- <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Video</h2>
-        <div class="publication-video">
-          <iframe src="https://www.youtube.com/embed/MrKrnHhk8IA?rel=0&amp;showinfo=0"
-                  frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-        </div>
+  </section>
+  <section class="video-section" id="object-pose" aria-labelledby="object-pose-heading" data-folder="object-pose">
+    <div class="container is-max-desktop">
+      <div class="section-heading">
+        <h2 class="title is-3" id="object-pose-heading">Object Pose Comparisons</h2>
+        <span class="video-count">5 videos</span>
       </div>
-    </div> -->
-    <!--/ Paper video. -->
-  </div>
-</section>
-
-<section class="hero is-light is-small">
-  <div class="hero-body">
-    <div class="container">
-      <div class="has-text-centered mb-5">
-        <h2 class="title is-3">Results</h2>
-        <p class="subtitle is-6">
-          We show several example sequences. The carousel visualizes our reconstructed interactions
-          across different objects.
-        </p>
+      <p class="section-description">Object pose tracking comparisons across individual sequences.</p>
+      <div class="video-carousel">
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/object-pose/ABF12_object_pose_comparison_4k_15fps.jpg"
+                 width="3840" height="2160" id="object-pose-video-1" aria-label="Sequence ABF12">
+            <source src="./static/videos/object-pose/ABF12_object_pose_comparison_4k_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/object-pose/ABF12_object_pose_comparison_4k_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/object-pose/can_tomato_sauce_07_object_pose_comparison_4k_15fps.jpg"
+                 width="3840" height="2160" id="object-pose-video-2" aria-label="Tomato sauce can · 07">
+            <source src="./static/videos/object-pose/can_tomato_sauce_07_object_pose_comparison_4k_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/object-pose/can_tomato_sauce_07_object_pose_comparison_4k_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/object-pose/GPMF14_object_pose_comparison_4k_15fps.jpg"
+                 width="3840" height="2160" id="object-pose-video-3" aria-label="Sequence GPMF14">
+            <source src="./static/videos/object-pose/GPMF14_object_pose_comparison_4k_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/object-pose/GPMF14_object_pose_comparison_4k_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/object-pose/holder_black_03_object_pose_comparison_4k_15fps.jpg"
+                 width="3840" height="2160" id="object-pose-video-4" aria-label="Black holder · 03">
+            <source src="./static/videos/object-pose/holder_black_03_object_pose_comparison_4k_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/object-pose/holder_black_03_object_pose_comparison_4k_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/object-pose/MC4_object_pose_comparison_4k_15fps.jpg"
+                 width="3840" height="2160" id="object-pose-video-5" aria-label="Sequence MC4">
+            <source src="./static/videos/object-pose/MC4_object_pose_comparison_4k_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/object-pose/MC4_object_pose_comparison_4k_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
       </div>
-      <div id="results-carousel" class="carousel results-carousel">
-        <div class="item item-teapot">
-          <video poster="" id="teapot" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/teapot_cut.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-toy">
-          <video poster="" id="toy" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/bird_cut.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-gun">
-          <video poster="" id="gun" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/gun_cut.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-soap">
-          <video poster="" id="soap" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/soap_cut.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-        <div class="item item-mug">
-          <video poster="" id="mug" autoplay controls muted loop playsinline height="100%">
-            <source src="./static/videos/mug_cut.mp4"
-                    type="video/mp4">
-          </video>
-        </div>
-      </div>
+      <p class="section-bottom"><a href="#results">Back to all categories</a></p>
     </div>
-  </div>
-</section>
-
-
-
-
-    <!-- Concurrent Work. -->
-    
-</section>
-
-
-<!-- <section class="section" id="BibTeX">
-  <div class="container is-max-desktop content">
-    <h2 class="title">BibTeX</h2>
-    <pre><code>@article{park2021nerfies,
-  author    = {Park, Keunhong and Sinha, Utkarsh and Barron, Jonathan T. and Bouaziz, Sofien and Goldman, Dan B and Seitz, Steven M. and Martin-Brualla, Ricardo},
-  title     = {Nerfies: Deformable Neural Radiance Fields},
-  journal   = {ICCV},
-  year      = {2021},
-}</code></pre>
-  </div>
-</section> -->
-
-
+  </section>
+  <section class="video-section" id="two-hand" aria-labelledby="two-hand-heading" data-folder="Two-hand">
+    <div class="container is-max-desktop">
+      <div class="section-heading">
+        <h2 class="title is-3" id="two-hand-heading">Bimanual Interaction</h2>
+        <span class="video-count">8 videos</span>
+      </div>
+      <p class="section-description">Reconstructed interactions involving both hands, shown from two views.</p>
+      <div class="video-carousel">
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/1874_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="two-hand-video-0" aria-label="1874 · Coffee pot">
+            <source src="./static/videos/Two-hand/1874_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Two-hand/1874_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2389_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="two-hand-video-2" aria-label="2389 · BBQ sauce bottle">
+            <source src="./static/videos/Two-hand/2389_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Two-hand/2389_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2452_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="two-hand-video-3" aria-label="Sequence 2452">
+            <source src="./static/videos/Two-hand/2452_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Two-hand/2452_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2771_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="two-hand-video-4" aria-label="2771 · Patterned mug">
+            <source src="./static/videos/Two-hand/2771_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Two-hand/2771_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2871_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="two-hand-video-5" aria-label="Sequence 2871">
+            <source src="./static/videos/Two-hand/2871_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Two-hand/2871_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2952_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="two-hand-video-6" aria-label="Sequence 2952">
+            <source src="./static/videos/Two-hand/2952_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Two-hand/2952_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2982_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="two-hand-video-7" aria-label="2982 · Tomato sauce can">
+            <source src="./static/videos/Two-hand/2982_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Two-hand/2982_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/3275_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="two-hand-video-8" aria-label="3275 · Ranch bottle">
+            <source src="./static/videos/Two-hand/3275_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/Two-hand/3275_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+      </div>
+      <p class="section-bottom"><a href="#results">Back to all categories</a></p>
+    </div>
+  </section>
+  <section class="video-section" id="one-hand" aria-labelledby="one-hand-heading" data-folder="One-hand">
+    <div class="container is-max-desktop">
+      <div class="section-heading">
+        <h2 class="title is-3" id="one-hand-heading">Single-Hand Interaction</h2>
+        <span class="video-count">5 videos</span>
+      </div>
+      <p class="section-description">Single-hand manipulation sequences, shown from two views.</p>
+      <div class="video-carousel">
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/One-hand/BB13_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="one-hand-video-0" aria-label="Sequence BB13">
+            <source src="./static/videos/One-hand/BB13_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/One-hand/BB13_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/One-hand/MC4_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="one-hand-video-2" aria-label="Sequence MC4">
+            <source src="./static/videos/One-hand/MC4_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/One-hand/MC4_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/One-hand/MDF12_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="one-hand-video-3" aria-label="Sequence MDF12">
+            <source src="./static/videos/One-hand/MDF12_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/One-hand/MDF12_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/One-hand/ShSu10_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="one-hand-video-4" aria-label="Sequence ShSu10">
+            <source src="./static/videos/One-hand/ShSu10_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/One-hand/ShSu10_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/One-hand/SM4_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="one-hand-video-5" aria-label="Sequence SM4">
+            <source src="./static/videos/One-hand/SM4_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/One-hand/SM4_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+      </div>
+      <p class="section-bottom"><a href="#results">Back to all categories</a></p>
+    </div>
+  </section>
+  <section class="video-section" id="itw" aria-labelledby="itw-heading" data-folder="itw">
+    <div class="container is-max-desktop">
+      <div class="section-heading">
+        <h2 class="title is-3" id="itw-heading">In the wild videos reconstruction</h2>
+        <span class="video-count">4 videos</span>
+      </div>
+      <p class="section-description">Hand-object interaction reconstructions from in-the-wild videos, shown from two views.</p>
+      <div class="video-carousel">
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/itw/0010_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="itw-video-0" aria-label="In-the-wild sequence 0010">
+            <source src="./static/videos/itw/0010_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/itw/0010_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/itw/0012_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="itw-video-1" aria-label="In-the-wild sequence 0012">
+            <source src="./static/videos/itw/0012_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/itw/0012_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/itw/0014_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="itw-video-2" aria-label="In-the-wild sequence 0014">
+            <source src="./static/videos/itw/0014_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/itw/0014_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/itw/0015_two_views_1080p_15fps.jpg"
+                 width="1920" height="1080" id="itw-video-3" aria-label="In-the-wild sequence 0015">
+            <source src="./static/videos/itw/0015_two_views_1080p_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/itw/0015_two_views_1080p_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+      </div>
+      <p class="section-bottom"><a href="#results">Back to all categories</a></p>
+    </div>
+  </section>
+  <section class="video-section" id="in-depth" aria-labelledby="in-depth-heading" data-folder="In-depth">
+    <div class="container is-max-desktop">
+      <div class="section-heading">
+        <h2 class="title is-3" id="in-depth-heading">In-depth Views</h2>
+        <span class="video-count">2 videos</span>
+      </div>
+      <p class="section-description">Detailed visualizations of the reconstructed hand-object interactions and surrounding scene.</p>
+      <div class="video-carousel">
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/In-depth/HOT3D_1874_teapot_in_depth_15fps.jpg"
+                 width="2660" height="1080" id="in-depth-video-0" aria-label="HOT3D 1874 · Coffee pot">
+            <source src="./static/videos/In-depth/HOT3D_1874_teapot_in_depth_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/In-depth/HOT3D_1874_teapot_in_depth_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+        <figure class="video-card">
+          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/In-depth/HOT3D_2389_bottle_bbq_in_depth_15fps.jpg"
+                 width="2660" height="1080" id="in-depth-video-1" aria-label="HOT3D 2389 · BBQ sauce bottle">
+            <source src="./static/videos/In-depth/HOT3D_2389_bottle_bbq_in_depth_15fps.mp4" type="video/mp4">
+            Your browser does not support embedded video. <a href="./static/videos/In-depth/HOT3D_2389_bottle_bbq_in_depth_15fps.mp4">Download this video</a>.
+          </video>
+        </figure>
+      </div>
+      <p class="section-bottom"><a href="#results">Back to all categories</a></p>
+    </div>
+  </section>
+</main>
 <footer class="footer">
-  <div class="container">
-    <div class="content has-text-centered">
-      <!-- <a class="icon-link"
-         href="./static/videos/nerfies_paper.pdf">
-        <i class="fas fa-file-pdf"></i>
-      </a> -->
-      <a class="icon-link" href="https://github.com/Lindixuan" class="external-link" disabled>
-        <i class="fab fa-github"></i>
-      </a>
-    </div>
-    <div class="columns is-centered">
-      <div class="column is-8">
-        <div class="content">
-          <p>
-            This website is built with the template <a
-              href="https://github.com/nerfies/nerfies.github.io">nerfies</a> .
-          </p>
-        </div>
-      </div>
-    </div>
+  <div class="container is-max-desktop has-text-centered">
+    <p><a href="https://github.com/LinDixuan/RebHOI.github.io">Website source</a></p>
+    <p>Website template adapted from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
   </div>
 </footer>
-
 </body>
 </html>
