@@ -14,22 +14,23 @@ Then visit <http://localhost:8765>.
 
 The abstract, teaser, main pipeline, and videos come from the supplied desktop `RebHOI` folder. The original PDFs are available in `static/documents/HOT3D_Teaser.pdf` and `static/documents/ManiFromVideo_pipeline.pdf`. The pipeline is displayed after the abstract with a link to the full-resolution PDF.
 
-The website displays 29 of the 33 imported MP4 files, grouped by their source folders:
+The website displays 27 of the 33 imported MP4 files, grouped by their source folders:
 
 | Source folder | Website section | Videos |
 | --- | --- | ---: |
-| `Two-hand` | Bimanual Interaction | 8 |
-| `One-hand` | Single-Hand Interaction | 5 |
+| `Two-hand` + `One-hand` | Hand-Object Interaction | 11 |
 | `itw` | In the wild videos reconstruction | 4 |
 | `Comapre` | Method Comparisons | 5 |
 | `object-pose` | Object Pose Comparisons | 5 |
 | `In-depth` | In-depth Views | 2 |
 
-The page excludes Two-hand sequence 2289, One-hand sequence GPMF12, and the combined overview from each comparison category. Their original media files remain in the repository.
+The merged Hand-Object Interaction carousel contains six HOT3D bimanual clips followed by five HO3D single-hand clips. Each video has a dataset badge in its upper-left corner. The page excludes Two-hand sequences 1874, 2289, and 3275, One-hand sequence GPMF12, and the combined overview from each comparison category. Their original media files remain in the repository.
 
 `Comapre` preserves the original folder spelling. Auxiliary rendering folders without videos are not imported. Video files remain unchanged; JPEG posters are extracted from each video. `static/videos/catalog.json` records the original sizes, dimensions, durations, and poster paths.
 
-Each category has its own horizontal video carousel with previous/next controls, pagination dots, a position counter, touch swiping, and keyboard navigation. Controls wrap from the last video to the first. Switching slides pauses playback. Native horizontal scrolling remains available without JavaScript. Videos use the browser's native controls, including fullscreen, with no extra captions or fullscreen buttons. Only the active video near the viewport preloads metadata so its native controls are ready before playback; other videos use `preload="none"`. Starting one pauses other videos. Layouts adapt to mobile screens and respect reduced-motion preferences. Update the relevant section in `index.html` and its catalog entry when adding a video.
+Each category shows one full-width video at a time, without neighboring previews or a video-count label beside the heading. Use the previous/next controls or pagination dots, swipe above the native control bar, or use the arrow keys while the carousel is focused. Navigation wraps at both ends, and a position counter remains below the player. Native horizontal scrolling remains available without JavaScript.
+
+The selected video in the carousel nearest the viewport center automatically plays muted and loops. Only one video plays at a time; leaving the viewport or hiding the tab pauses playback. Manual pauses are respected until another slide is selected. Videos retain the browser's native controls, including fullscreen, with no extra captions or fullscreen buttons. If the browser blocks autoplay, the native play control remains available. Layouts adapt to mobile screens and scrolling respects reduced-motion preferences. Update the relevant section in `index.html` and its catalog entry when adding a video.
 
 ## Upload size report
 

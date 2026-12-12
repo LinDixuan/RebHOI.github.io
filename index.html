@@ -8,9 +8,9 @@
   <title>Reconstructing Bimanual Hand-Object Interaction from Monocular Video</title>
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="stylesheet" href="./static/css/index.css?v=20261211-interaction-labels">
   <link rel="icon" href="./static/images/shark.png">
-  <script defer src="./static/js/index.js"></script>
+  <script defer src="./static/js/index.js?v=20261211-single-autoplay"></script>
 </head>
 <body>
 <main>
@@ -41,9 +41,7 @@
 <span class="author-block"><sup>2</sup>University of Oxford</span>
 </div>
         <div class="publication-links">
-          <a href="#results" class="button is-rounded is-dark">Watch results</a>
-          <a href="#pipeline" class="button is-rounded">Pipeline</a>
-          <a href="./static/documents/HOT3D_Teaser.pdf" class="button is-rounded">Teaser PDF</a>
+          <a href="https://github.com/LinDixuan/RebHOI" class="button is-rounded is-dark">CODE</a>
         </div>
       </div>
     </div>
@@ -96,8 +94,7 @@
       <nav class="category-nav" aria-label="Video categories">
         <a href="#comparisons">Method Comparisons <span>5</span></a>
         <a href="#object-pose">Object Pose Comparisons <span>5</span></a>
-        <a href="#two-hand">Bimanual Interaction <span>8</span></a>
-        <a href="#one-hand">Single-Hand Interaction <span>5</span></a>
+        <a href="#interaction">Hand-Object Interaction <span>11</span></a>
         <a href="#itw">In the wild <span>4</span></a>
         <a href="#in-depth">In-depth Views <span>2</span></a>
       </nav>
@@ -108,7 +105,6 @@
     <div class="container is-max-desktop">
       <div class="section-heading">
         <h2 class="title is-3" id="comparisons-heading">Method Comparisons</h2>
-        <span class="video-count">5 videos</span>
       </div>
       <p class="section-description">Side-by-side comparisons on individual HOT3D sequences.</p>
       <div class="video-carousel">
@@ -155,7 +151,6 @@
     <div class="container is-max-desktop">
       <div class="section-heading">
         <h2 class="title is-3" id="object-pose-heading">Object Pose Comparisons</h2>
-        <span class="video-count">5 videos</span>
       </div>
       <p class="section-description">Object pose tracking comparisons across individual sequences.</p>
       <div class="video-carousel">
@@ -198,113 +193,97 @@
       <p class="section-bottom"><a href="#results">Back to all categories</a></p>
     </div>
   </section>
-  <section class="video-section" id="two-hand" aria-labelledby="two-hand-heading" data-folder="Two-hand">
+  <section class="video-section" id="interaction" aria-labelledby="interaction-heading" data-folders="Two-hand One-hand">
     <div class="container is-max-desktop">
       <div class="section-heading">
-        <h2 class="title is-3" id="two-hand-heading">Bimanual Interaction</h2>
-        <span class="video-count">8 videos</span>
+        <h2 class="title is-3" id="interaction-heading">Hand-Object Interaction</h2>
       </div>
-      <p class="section-description">Reconstructed interactions involving both hands, shown from two views.</p>
+      <p class="section-description">Bimanual and single-hand reconstructions on HOT3D and HO3D, shown from two views.</p>
       <div class="video-carousel">
-        <figure class="video-card">
-          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/1874_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="two-hand-video-0" aria-label="1874 · Coffee pot">
-            <source src="./static/videos/Two-hand/1874_two_views_1080p_15fps.mp4" type="video/mp4">
-            Your browser does not support embedded video. <a href="./static/videos/Two-hand/1874_two_views_1080p_15fps.mp4">Download this video</a>.
-          </video>
-        </figure>
-        <figure class="video-card">
+        <figure class="video-card" data-dataset="HOT3D">
+          <span class="dataset-label">HOT3D</span>
           <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2389_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="two-hand-video-2" aria-label="2389 · BBQ sauce bottle">
+                 width="1920" height="1080" id="two-hand-video-2" aria-label="HOT3D · 2389 · BBQ sauce bottle">
             <source src="./static/videos/Two-hand/2389_two_views_1080p_15fps.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="./static/videos/Two-hand/2389_two_views_1080p_15fps.mp4">Download this video</a>.
           </video>
         </figure>
-        <figure class="video-card">
+        <figure class="video-card" data-dataset="HOT3D">
+          <span class="dataset-label">HOT3D</span>
           <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2452_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="two-hand-video-3" aria-label="Sequence 2452">
+                 width="1920" height="1080" id="two-hand-video-3" aria-label="HOT3D · Sequence 2452">
             <source src="./static/videos/Two-hand/2452_two_views_1080p_15fps.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="./static/videos/Two-hand/2452_two_views_1080p_15fps.mp4">Download this video</a>.
           </video>
         </figure>
-        <figure class="video-card">
+        <figure class="video-card" data-dataset="HOT3D">
+          <span class="dataset-label">HOT3D</span>
           <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2771_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="two-hand-video-4" aria-label="2771 · Patterned mug">
+                 width="1920" height="1080" id="two-hand-video-4" aria-label="HOT3D · 2771 · Patterned mug">
             <source src="./static/videos/Two-hand/2771_two_views_1080p_15fps.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="./static/videos/Two-hand/2771_two_views_1080p_15fps.mp4">Download this video</a>.
           </video>
         </figure>
-        <figure class="video-card">
+        <figure class="video-card" data-dataset="HOT3D">
+          <span class="dataset-label">HOT3D</span>
           <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2871_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="two-hand-video-5" aria-label="Sequence 2871">
+                 width="1920" height="1080" id="two-hand-video-5" aria-label="HOT3D · Sequence 2871">
             <source src="./static/videos/Two-hand/2871_two_views_1080p_15fps.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="./static/videos/Two-hand/2871_two_views_1080p_15fps.mp4">Download this video</a>.
           </video>
         </figure>
-        <figure class="video-card">
+        <figure class="video-card" data-dataset="HOT3D">
+          <span class="dataset-label">HOT3D</span>
           <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2952_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="two-hand-video-6" aria-label="Sequence 2952">
+                 width="1920" height="1080" id="two-hand-video-6" aria-label="HOT3D · Sequence 2952">
             <source src="./static/videos/Two-hand/2952_two_views_1080p_15fps.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="./static/videos/Two-hand/2952_two_views_1080p_15fps.mp4">Download this video</a>.
           </video>
         </figure>
-        <figure class="video-card">
+        <figure class="video-card" data-dataset="HOT3D">
+          <span class="dataset-label">HOT3D</span>
           <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/2982_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="two-hand-video-7" aria-label="2982 · Tomato sauce can">
+                 width="1920" height="1080" id="two-hand-video-7" aria-label="HOT3D · 2982 · Tomato sauce can">
             <source src="./static/videos/Two-hand/2982_two_views_1080p_15fps.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="./static/videos/Two-hand/2982_two_views_1080p_15fps.mp4">Download this video</a>.
           </video>
         </figure>
-        <figure class="video-card">
-          <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/Two-hand/3275_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="two-hand-video-8" aria-label="3275 · Ranch bottle">
-            <source src="./static/videos/Two-hand/3275_two_views_1080p_15fps.mp4" type="video/mp4">
-            Your browser does not support embedded video. <a href="./static/videos/Two-hand/3275_two_views_1080p_15fps.mp4">Download this video</a>.
-          </video>
-        </figure>
-      </div>
-      <p class="section-bottom"><a href="#results">Back to all categories</a></p>
-    </div>
-  </section>
-  <section class="video-section" id="one-hand" aria-labelledby="one-hand-heading" data-folder="One-hand">
-    <div class="container is-max-desktop">
-      <div class="section-heading">
-        <h2 class="title is-3" id="one-hand-heading">Single-Hand Interaction</h2>
-        <span class="video-count">5 videos</span>
-      </div>
-      <p class="section-description">Single-hand manipulation sequences, shown from two views.</p>
-      <div class="video-carousel">
-        <figure class="video-card">
+        <figure class="video-card" data-dataset="HO3D">
+          <span class="dataset-label">HO3D</span>
           <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/One-hand/BB13_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="one-hand-video-0" aria-label="Sequence BB13">
+                 width="1920" height="1080" id="one-hand-video-0" aria-label="HO3D · Sequence BB13">
             <source src="./static/videos/One-hand/BB13_two_views_1080p_15fps.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="./static/videos/One-hand/BB13_two_views_1080p_15fps.mp4">Download this video</a>.
           </video>
         </figure>
-        <figure class="video-card">
+        <figure class="video-card" data-dataset="HO3D">
+          <span class="dataset-label">HO3D</span>
           <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/One-hand/MC4_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="one-hand-video-2" aria-label="Sequence MC4">
+                 width="1920" height="1080" id="one-hand-video-2" aria-label="HO3D · Sequence MC4">
             <source src="./static/videos/One-hand/MC4_two_views_1080p_15fps.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="./static/videos/One-hand/MC4_two_views_1080p_15fps.mp4">Download this video</a>.
           </video>
         </figure>
-        <figure class="video-card">
+        <figure class="video-card" data-dataset="HO3D">
+          <span class="dataset-label">HO3D</span>
           <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/One-hand/MDF12_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="one-hand-video-3" aria-label="Sequence MDF12">
+                 width="1920" height="1080" id="one-hand-video-3" aria-label="HO3D · Sequence MDF12">
             <source src="./static/videos/One-hand/MDF12_two_views_1080p_15fps.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="./static/videos/One-hand/MDF12_two_views_1080p_15fps.mp4">Download this video</a>.
           </video>
         </figure>
-        <figure class="video-card">
+        <figure class="video-card" data-dataset="HO3D">
+          <span class="dataset-label">HO3D</span>
           <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/One-hand/ShSu10_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="one-hand-video-4" aria-label="Sequence ShSu10">
+                 width="1920" height="1080" id="one-hand-video-4" aria-label="HO3D · Sequence ShSu10">
             <source src="./static/videos/One-hand/ShSu10_two_views_1080p_15fps.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="./static/videos/One-hand/ShSu10_two_views_1080p_15fps.mp4">Download this video</a>.
           </video>
         </figure>
-        <figure class="video-card">
+        <figure class="video-card" data-dataset="HO3D">
+          <span class="dataset-label">HO3D</span>
           <video controls muted loop playsinline preload="none" poster="./static/images/video-posters/One-hand/SM4_two_views_1080p_15fps.jpg"
-                 width="1920" height="1080" id="one-hand-video-5" aria-label="Sequence SM4">
+                 width="1920" height="1080" id="one-hand-video-5" aria-label="HO3D · Sequence SM4">
             <source src="./static/videos/One-hand/SM4_two_views_1080p_15fps.mp4" type="video/mp4">
             Your browser does not support embedded video. <a href="./static/videos/One-hand/SM4_two_views_1080p_15fps.mp4">Download this video</a>.
           </video>
@@ -317,7 +296,6 @@
     <div class="container is-max-desktop">
       <div class="section-heading">
         <h2 class="title is-3" id="itw-heading">In the wild videos reconstruction</h2>
-        <span class="video-count">4 videos</span>
       </div>
       <p class="section-description">Hand-object interaction reconstructions from in-the-wild videos, shown from two views.</p>
       <div class="video-carousel">
@@ -357,7 +335,6 @@
     <div class="container is-max-desktop">
       <div class="section-heading">
         <h2 class="title is-3" id="in-depth-heading">In-depth Views</h2>
-        <span class="video-count">2 videos</span>
       </div>
       <p class="section-description">Detailed visualizations of the reconstructed hand-object interactions and surrounding scene.</p>
       <div class="video-carousel">

@@ -36,12 +36,12 @@ a:focus-visible, button:focus-visible, video:focus-visible, .video-carousel:focu
 .video-section:nth-of-type(even) { background: #f5f8fa; }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
 .section-heading .title { margin-bottom: 0; }
-.video-count { flex-shrink: 0; font-size: 0.95rem; color: var(--muted); }
 .section-description { color: var(--muted); line-height: 1.7; margin-bottom: 1.7rem; max-width: 48rem; }
 .video-carousel { display: flex; gap: 1.5rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; align-items: flex-start; }
 .video-carousel > .video-card { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
-.carousel-shell .video-carousel { scrollbar-width: none; }
-.carousel-shell .video-carousel::-webkit-scrollbar { display: none; }
+.video-carousel.is-single { display: block; overflow: hidden; touch-action: pan-y; }
+.video-carousel.is-single > .video-card { width: 100%; }
+.video-carousel.is-single > .video-card[hidden] { display: none; }
 .carousel-controls { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 0.75rem; align-items: center; max-width: 34rem; margin: 1.25rem auto 0; }
 .carousel-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: white; color: var(--ink); cursor: pointer; }
 .carousel-button:hover { background: #edf5fa; border-color: var(--accent); }
@@ -52,7 +52,8 @@ a:focus-visible, button:focus-visible, video:focus-visible, .video-carousel:focu
 .carousel-dot::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #bac8d2; }
 .carousel-dot[aria-current="true"]::after { background: var(--accent); width: 10px; height: 10px; }
 .carousel-counter { color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-.video-card { min-width: 0; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.video-card { position: relative; min-width: 0; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.dataset-label { position: absolute; top: 0.5rem; left: 0.5rem; z-index: 1; padding: 0.25rem 0.5rem; border: 1px solid rgb(255 255 255 / 35%); border-radius: 5px; background: rgb(32 43 56 / 88%); color: white; font-size: 0.75rem; font-weight: 700; line-height: 1.2; letter-spacing: 0.03em; pointer-events: none; }
 .video-card video { display: block; width: 100%; height: auto; background: #101821; object-fit: contain; }
 .video-card video:fullscreen { width: 100vw; height: 100vh; max-width: none; max-height: none; object-fit: contain; background: #000; }
 .video-error { padding: 1rem 1.2rem; line-height: 1.6; }

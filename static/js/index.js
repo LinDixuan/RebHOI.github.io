@@ -1,5 +1,69 @@
 'use strict';
 
+const videos = [...document.querySelectorAll('.video-card video')];
+const carousels = [];
+const manuallyPaused = new WeakSet();
+const autoplayBlocked = new WeakSet();
+const pendingPlayback = new WeakSet();
+const expectedPauses = new WeakMap();
+let playbackTarget = null;
+let playbackFrame = 0;
+
+const pauseVideo = (video) => {
+  if (video.paused) return;
+  expectedPauses.set(video, (expectedPauses.get(video) || 0) + 1);
+  video.pause();
+};
+
+const updatePlayback = () => {
+  playbackFrame = 0;
+  const fullscreen = document.fullscreenElement;
+  const fullscreenVideo = fullscreen?.matches('video') ? fullscreen : fullscreen?.querySelector('video');
+  let target = null;
+
+  if (!document.hidden) {
+    if (fullscreenVideo && videos.includes(fullscreenVideo)) {
+      target = fullscreenVideo;
+    } else {
+      let nearest = Infinity;
+      carousels.forEach(({ track, currentVideo }) => {
+        const rect = track.getBoundingClientRect();
+        const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+        if (visible < Math.min(rect.height * 0.45, window.innerHeight * 0.35)) return;
+        const distance = Math.abs((rect.top + rect.bottom) / 2 - window.innerHeight / 2);
+        if (distance < nearest) {
+          nearest = distance;
+          target = currentVideo();
+        }
+      });
+    }
+  }
+
+  playbackTarget = target;
+  videos.forEach((video) => {
+    if (video !== target) pauseVideo(video);
+  });
+  if (!target || !target.paused || manuallyPaused.has(target) || autoplayBlocked.has(target) || pendingPlayback.has(target)) return;
+
+  // Muted inline playback is allowed by browsers without a prior click.
+  const video = target;
+  video.muted = true;
+  video.preload = 'auto';
+  pendingPlayback.add(video);
+  let retry = false;
+  video.play().catch((error) => {
+    if (error.name === 'AbortError') retry = true;
+    else autoplayBlocked.add(video);
+  }).finally(() => {
+    pendingPlayback.delete(video);
+    if (retry && video === playbackTarget) schedulePlayback();
+  });
+};
+
+const schedulePlayback = () => {
+  if (!playbackFrame) playbackFrame = requestAnimationFrame(updatePlayback);
+};
+
 document.querySelectorAll('.video-carousel').forEach((track) => {
   const section = track.closest('.video-section');
   const cards = [...track.querySelectorAll('.video-card')];
@@ -39,48 +103,26 @@ document.querySelectorAll('.video-carousel').forEach((track) => {
   controls.append(previous, pagination, next);
   shell.append(controls);
 
-  let active = 0;
-  let destination = 0;
-  let scrollTimer;
-  let inView = !('IntersectionObserver' in window);
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const inFullscreen = () => Boolean(document.fullscreenElement);
-  const offset = (index) => cards[index].getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
-  const pauseVideos = () => cards.forEach((card) => card.querySelector('video').pause());
-  const prepareActiveVideo = () => {
-    if (!inView) return;
-    const video = cards[active].querySelector('video');
-    if (video.preload === 'none') {
-      video.preload = 'metadata';
-      video.load();
-    }
-  };
-  const select = (index) => {
-    active = index;
-    destination = index;
+  let active = -1;
+  const wrap = (index) => (index + cards.length) % cards.length;
+  const goTo = (index) => {
+    const nextIndex = wrap(index);
+    if (nextIndex === active) return;
+    active = nextIndex;
     cards.forEach((card, i) => {
+      card.hidden = i !== active;
       card.inert = i !== active;
+      card.classList.toggle('is-active', i === active);
       card.setAttribute('aria-hidden', String(i !== active));
       const dot = dots.children[i];
       if (i === active) dot.setAttribute('aria-current', 'true');
       else dot.removeAttribute('aria-current');
     });
+    const video = cards[active].querySelector('video');
     counter.textContent = `${active + 1} / ${cards.length}`;
-    prepareActiveVideo();
-  };
-  const goTo = (index) => {
-    destination = (index + cards.length) % cards.length;
-    pauseVideos();
-    track.scrollTo({ left: offset(destination), behavior: reducedMotion.matches ? 'instant' : 'smooth' });
-  };
-  const sync = () => {
-    if (inFullscreen()) return;
-    const left = track.getBoundingClientRect().left;
-    let closest = 0;
-    cards.forEach((card, i) => {
-      if (Math.abs(card.getBoundingClientRect().left - left) < Math.abs(cards[closest].getBoundingClientRect().left - left)) closest = i;
-    });
-    select(closest);
+    manuallyPaused.delete(video);
+    autoplayBlocked.delete(video);
+    updatePlayback();
   };
 
   cards.forEach((card, i) => {
@@ -96,53 +138,69 @@ document.querySelectorAll('.video-carousel').forEach((track) => {
     dot.addEventListener('click', () => goTo(i));
     dots.append(dot);
   });
-  previous.addEventListener('click', () => goTo(destination - 1));
-  next.addEventListener('click', () => goTo(destination + 1));
+
+  previous.addEventListener('click', () => goTo(active - 1));
+  next.addEventListener('click', () => goTo(active + 1));
   track.addEventListener('keydown', (event) => {
     // Leave the video player's native keyboard controls intact.
     if (event.target !== track) return;
-    const targets = { ArrowLeft: destination - 1, ArrowRight: destination + 1, Home: 0, End: cards.length - 1 };
+    const targets = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: cards.length - 1 };
     if (!(event.key in targets)) return;
     event.preventDefault();
     goTo(targets[event.key]);
   });
-  track.addEventListener('scroll', () => {
-    if (inFullscreen()) return;
-    pauseVideos();
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(sync, 140);
+
+  let gesture = null;
+  let suppressClickUntil = 0;
+  track.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' || event.target.closest('button')) return;
+    const video = event.target.closest('video');
+    // Keep seeking and the rest of the native video control bar untouched.
+    if (video && event.clientY > video.getBoundingClientRect().bottom - 48) return;
+    gesture = { x: event.clientX, y: event.clientY };
   }, { passive: true });
-  track.addEventListener('scrollend', () => {
-    clearTimeout(scrollTimer);
-    sync();
+  track.addEventListener('pointerup', (event) => {
+    if (!gesture) return;
+    const dx = event.clientX - gesture.x;
+    const dy = event.clientY - gesture.y;
+    gesture = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    suppressClickUntil = performance.now() + 400;
+    goTo(active + (dx < 0 ? 1 : -1));
   });
-  if ('ResizeObserver' in window) {
-    new ResizeObserver(() => {
-      if (inFullscreen()) return;
-      track.scrollTo({ left: offset(destination), behavior: 'instant' });
-    }).observe(track);
-  }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => {
-      inView = entries.some((entry) => entry.isIntersecting);
-      if (!inFullscreen()) prepareActiveVideo();
-    }, { rootMargin: '200px' }).observe(track);
-  }
-  document.addEventListener('fullscreenchange', () => {
-    clearTimeout(scrollTimer);
-    if (!inFullscreen()) {
-      track.scrollTo({ left: offset(active), behavior: 'instant' });
-    }
-  });
-  select(0);
+  track.addEventListener('pointercancel', () => { gesture = null; });
+  track.addEventListener('click', (event) => {
+    if (performance.now() >= suppressClickUntil) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+
+  track.classList.add('is-single');
+  carousels.push({ track, currentVideo: () => cards[active].querySelector('video') });
+  goTo(0);
 });
 
-// Native controls remain usable without JavaScript. Only a selected video loads.
-document.querySelectorAll('.video-card video').forEach((video) => {
+videos.forEach((video) => {
   video.addEventListener('play', () => {
-    document.querySelectorAll('.video-card video').forEach((other) => {
-      if (other !== video && !other.paused) other.pause();
+    // Ignore late autoplay events from slides that have already been left.
+    if (document.hidden || video.closest('.video-card').hidden || (video !== playbackTarget && pendingPlayback.has(video))) {
+      pauseVideo(video);
+      return;
+    }
+    playbackTarget = video;
+    manuallyPaused.delete(video);
+    autoplayBlocked.delete(video);
+    videos.forEach((other) => {
+      if (other !== video) pauseVideo(other);
     });
+  });
+  video.addEventListener('pause', () => {
+    const expected = expectedPauses.get(video) || 0;
+    if (expected) {
+      expectedPauses.set(video, expected - 1);
+      return;
+    }
+    if (video === playbackTarget && !video.ended) manuallyPaused.add(video);
   });
 
   const showError = () => {
@@ -158,7 +216,16 @@ document.querySelectorAll('.video-card video').forEach((video) => {
     message.append(link);
     card.append(message);
   };
-
   video.addEventListener('error', showError);
   video.querySelector('source').addEventListener('error', showError);
 });
+
+window.addEventListener('scroll', schedulePlayback, { passive: true });
+window.addEventListener('resize', schedulePlayback);
+document.addEventListener('visibilitychange', updatePlayback);
+document.addEventListener('fullscreenchange', schedulePlayback);
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(schedulePlayback, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+  carousels.forEach(({ track }) => observer.observe(track));
+}
+schedulePlayback();
