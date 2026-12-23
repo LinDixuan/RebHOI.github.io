@@ -14,17 +14,17 @@ Then visit <http://localhost:8765>.
 
 The abstract, teaser, main pipeline, and videos come from the supplied desktop `RebHOI` folder. The original PDFs are available in `static/documents/HOT3D_Teaser.pdf` and `static/documents/ManiFromVideo_pipeline.pdf`. The pipeline is displayed after the abstract with a link to the full-resolution PDF.
 
-The website displays 27 of the 33 imported MP4 files, grouped by their source folders:
+The website displays 26 of the 33 imported MP4 files, grouped by their source folders:
 
 | Source folder | Website section | Videos |
 | --- | --- | ---: |
 | `Two-hand` + `One-hand` | Hand-Object Interaction | 11 |
 | `itw` | In the wild videos reconstruction | 4 |
-| `Comapre` | Method Comparisons | 5 |
+| `Comapre` | Method Comparisons | 4 |
 | `object-pose` | Object Pose Comparisons | 5 |
 | `In-depth` | In-depth Views | 2 |
 
-The merged Hand-Object Interaction carousel contains six HOT3D bimanual clips followed by five HO3D single-hand clips. Each video has a dataset badge in its upper-left corner. The page excludes Two-hand sequences 1874, 2289, and 3275, One-hand sequence GPMF12, and the combined overview from each comparison category. Their original media files remain in the repository.
+The merged Hand-Object Interaction carousel contains six HOT3D bimanual clips followed by five HO3D single-hand clips. Each video has a dataset badge in its upper-left corner. The page excludes Two-hand sequences 1874, 2289, and 3275, One-hand sequence GPMF12, HOT3D 1874 from Method Comparisons, and the combined overview from each comparison category. Their original media files remain in the repository.
 
 `Comapre` preserves the original folder spelling. Auxiliary rendering folders without videos are not imported. Video files remain unchanged; JPEG posters are extracted from each video. `static/videos/catalog.json` records the original sizes, dimensions, durations, and poster paths.
 
